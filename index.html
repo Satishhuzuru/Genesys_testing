@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GCX-QM Practice Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy:#0B2447;--blue:#19376D;--mid:#576CBC;--accent:#A5D7E8;
+    --gold:#F5A623;--green:#27AE60;--red:#E74C3C;--white:#F8FAFF;
+    --card:#ffffff;--text:#0B2447;--muted:#6b7a99;--border:#dde3f0;
+    --radius:14px;--shadow:0 4px 32px rgba(11,36,71,0.10);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#0B2447 0%,#19376D 50%,#576CBC 100%);min-height:100vh;color:var(--text);overflow-x:hidden;}
+
+  /* Header */
+  header{text-align:center;padding:36px 20px 20px;color:#fff;}
+  .badge{display:inline-block;background:rgba(165,215,232,0.2);border:1px solid rgba(165,215,232,0.5);color:var(--accent);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:5px 16px;border-radius:20px;margin-bottom:12px;}
+  header h1{font-family:'DM Serif Display',serif;font-size:clamp(24px,5vw,40px);color:#fff;line-height:1.1;margin-bottom:6px;}
+  header p{color:rgba(255,255,255,0.65);font-size:13px;max-width:460px;margin:0 auto;}
+
+  /* Filters */
+  .filters{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:0 20px 20px;}
+  .filter-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.8);padding:6px 14px;border-radius:20px;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:all 0.2s;}
+  .filter-btn:hover,.filter-btn.active{background:var(--accent);border-color:var(--accent);color:var(--navy);font-weight:600;}
+
+  /* Progress */
+  .progress-wrap{max-width:760px;margin:0 auto 16px;padding:0 20px;}
+  .progress-info{display:flex;justify-content:space-between;color:rgba(255,255,255,0.7);font-size:12px;margin-bottom:7px;}
+  .progress-bar{height:6px;background:rgba(255,255,255,0.15);border-radius:3px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:3px;transition:width 0.4s ease;}
+
+  /* Stats */
+  .stats-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;max-width:760px;margin:0 auto 18px;padding:0 20px;}
+  .stat-pill{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:5px 14px;font-size:12px;color:#fff;display:flex;align-items:center;gap:6px;}
+  .stat-dot{width:8px;height:8px;border-radius:50%;}
+  .dot-green{background:var(--green);}.dot-red{background:var(--red);}.dot-muted{background:rgba(255,255,255,0.4);}
+
+  /* Card */
+  .card-wrap{max-width:760px;margin:0 auto;padding:0 20px 40px;}
+  .quiz-card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;animation:slideUp 0.35s ease;}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+  .card-top{padding:26px 30px 18px;border-bottom:1px solid var(--border);}
+  .topic-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border-radius:12px;margin-bottom:12px;color:#fff;}
+  .q-number{font-size:12px;color:var(--muted);margin-bottom:8px;}
+  .q-text{font-family:'DM Serif Display',serif;font-size:clamp(15px,2.5vw,19px);color:var(--navy);line-height:1.5;}
+
+  /* Options */
+  .options{padding:18px 30px;display:flex;flex-direction:column;gap:9px;}
+  .option{display:flex;align-items:flex-start;gap:13px;padding:13px 16px;border:1.5px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:all 0.18s;background:#fff;}
+  .option:hover:not(.disabled){border-color:var(--mid);background:#f0f4ff;transform:translateX(3px);}
+  .option-label{width:28px;height:28px;border-radius:50%;background:#eef1f8;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--blue);flex-shrink:0;transition:all 0.18s;}
+  .option-text{font-size:14px;color:var(--text);line-height:1.5;padding-top:3px;}
+
+  /* Answer states */
+  .option.correct{border-color:var(--green);background:#f0fff6;}
+  .option.correct .option-label{background:var(--green);color:#fff;}
+  .option.wrong{border-color:var(--red);background:#fff5f5;}
+  .option.wrong .option-label{background:var(--red);color:#fff;}
+  .option.show-correct{border-color:var(--green);background:#f0fff6;animation:pulse 0.5s ease;}
+  .option.show-correct .option-label{background:var(--green);color:#fff;}
+  @keyframes pulse{0%{transform:scale(1);}50%{transform:scale(1.02);}100%{transform:scale(1);}}
+  .option.dimmed{border-color:#e0e5f0;background:#fafbff;opacity:0.6;}
+  .option.disabled{cursor:default;}
+
+  /* Feedback box */
+  .feedback-box{margin:0 30px 16px;padding:14px 18px;border-radius:var(--radius);font-size:13px;line-height:1.6;animation:fadeIn 0.3s ease;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .feedback-box.correct-fb{background:#f0fff6;border-left:4px solid var(--green);color:#1a5c35;}
+  .feedback-box.wrong-fb{background:#fff5f5;border-left:4px solid var(--red);color:#7b1a1a;}
+  .feedback-box strong{font-weight:600;}
+  .correct-answer-highlight{margin-top:8px;padding:8px 12px;background:rgba(39,174,96,0.12);border-radius:8px;font-weight:600;color:#1a5c35;}
+
+  /* Footer */
+  .card-footer{padding:14px 30px 22px;display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--border);}
+  .btn{padding:11px 22px;border-radius:10px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;transition:all 0.18s;}
+  .btn-primary{background:var(--navy);color:#fff;flex:1;}
+  .btn-primary:hover{background:var(--blue);transform:translateY(-1px);}
+  .btn-primary:disabled{background:#c0c8d8;cursor:default;transform:none;}
+  .btn-skip{background:#eef1f8;color:var(--muted);}
+  .btn-skip:hover{background:#dde3f0;}
+
+  /* Results */
+  .results-screen{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:36px 28px;text-align:center;animation:slideUp 0.35s ease;}
+  .results-score{font-family:'DM Serif Display',serif;font-size:68px;color:var(--navy);line-height:1;margin:14px 0 4px;}
+  .results-label{font-size:14px;color:var(--muted);margin-bottom:24px;}
+  .results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;}
+  .result-box{background:#f5f7ff;border-radius:12px;padding:14px;}
+  .result-box .val{font-family:'DM Serif Display',serif;font-size:26px;color:var(--navy);}
+  .result-box .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+  .result-box.green .val{color:var(--green);}.result-box.red .val{color:var(--red);}
+  .verdict{font-size:15px;font-weight:600;padding:13px 18px;border-radius:12px;margin-bottom:20px;}
+  .verdict.great{background:#f0fff6;color:#1a5c35;}.verdict.good{background:#fffbf0;color:#7a4c00;}.verdict.retry{background:#fff5f5;color:#7b1a1a;}
+
+  /* Topic breakdown */
+  .topic-breakdown{text-align:left;margin-bottom:20px;}
+  .topic-breakdown h3{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;}
+  .topic-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px;}
+  .topic-row .tname{color:var(--muted);width:190px;flex-shrink:0;}
+  .topic-bar-bg{flex:1;height:7px;background:#eef1f8;border-radius:4px;overflow:hidden;}
+  .topic-bar-fill{height:100%;border-radius:4px;transition:width 0.6s ease;}
+  .topic-row .tscore{font-weight:600;color:var(--navy);width:34px;text-align:right;}
+
+  /* Wrong Answer Review Section */
+  .review-section{text-align:left;margin-top:24px;border-top:1px solid var(--border);padding-top:20px;}
+  .review-section h3{font-size:13px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .review-item{background:#fff5f5;border:1px solid #fdd;border-radius:12px;padding:14px 16px;margin-bottom:12px;text-align:left;}
+  .review-item .rq-num{font-size:11px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+  .review-item .rq-text{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:10px;line-height:1.5;}
+  .review-item .rq-your{font-size:12px;color:var(--red);margin-bottom:4px;padding:6px 10px;background:#ffe8e8;border-radius:6px;}
+  .review-item .rq-correct{font-size:12px;color:var(--green);font-weight:600;padding:6px 10px;background:#e8f5e9;border-radius:6px;margin-bottom:6px;}
+  .review-item .rq-explain{font-size:12px;color:var(--muted);font-style:italic;line-height:1.5;margin-top:6px;padding-top:6px;border-top:1px dashed #f0c0c0;}
+
+  /* Buttons */
+  .action-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px;}
+  .btn-restart{background:var(--navy);color:#fff;padding:12px 28px;border-radius:12px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;border:none;cursor:pointer;}
+  .btn-restart:hover{background:var(--blue);}
+  .btn-retake{background:#fff5f5;color:var(--red);border:1px solid #fdd;padding:12px 28px;border-radius:12px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;}
+  .btn-retake:hover{background:#ffe8e8;}
+  .btn-review-toggle{background:#eef1f8;color:var(--navy);padding:12px 28px;border-radius:12px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;border:none;cursor:pointer;}
+  .btn-review-toggle:hover{background:#dde3f0;}
+  .no-wrong{font-size:14px;color:var(--green);font-weight:600;padding:14px;background:#f0fff6;border-radius:10px;margin-top:16px;}
+
+  @media(max-width:520px){
+    .card-top,.options,.card-footer{padding-left:16px;padding-right:16px;}
+    .feedback-box{margin-left:16px;margin-right:16px;}
+    .results-grid{grid-template-columns:repeat(2,1fr);}
+    .topic-row .tname{width:120px;font-size:11px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">GCX-QM Certification</div>
+  <h1>Practice Quiz</h1>
+  <p>100 questions across all 7 exam topics — with instant feedback and full review at the end</p>
+</header>
+
+<div class="filters" id="filters">
+  <button class="filter-btn active" data-topic="ALL">All Topics</button>
+  <button class="filter-btn" data-topic="T1">Recording Policies</button>
+  <button class="filter-btn" data-topic="T2">Quality Policies</button>
+  <button class="filter-btn" data-topic="T3">Evaluation Forms</button>
+  <button class="filter-btn" data-topic="T4">Evaluating &amp; Rescore</button>
+  <button class="filter-btn" data-topic="T5">Calibrations</button>
+  <button class="filter-btn" data-topic="T6">Dashboards</button>
+  <button class="filter-btn" data-topic="T7">Reports</button>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="prog-text">Question 1 of 0</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-pill"><span class="stat-dot dot-green"></span><span id="stat-correct">0 Correct</span></div>
+  <div class="stat-pill"><span class="stat-dot dot-red"></span><span id="stat-wrong">0 Wrong</span></div>
+  <div class="stat-pill"><span class="stat-dot dot-muted"></span><span id="stat-remain">0 Remaining</span></div>
+</div>
+
+<div class="card-wrap" id="card-wrap"></div>
+
+<script>
+const QUESTIONS=[
+{t:"T1",q:"What is the primary purpose of a Recording Policy in Genesys Cloud?",o:["To score agent performance on recorded calls","To define rules governing when and how interactions are recorded","To assign evaluators to specific queues","To generate quality reports automatically"],a:1,e:"Recording Policies control the capture of interactions. Quality Policies handle evaluation assignments."},
+{t:"T1",q:"Which recording policy type captures ALL interactions without exception?",o:["Percentage Record","Time-based Record","Always Record","Never Record"],a:2,e:"Always Record captures every interaction unconditionally, regardless of other conditions."},
+{t:"T1",q:"An organization needs to prevent recording of calls handled by the Legal department. Which policy type should they apply?",o:["Percentage Record","Never Record","Always Record","Time-based Record"],a:1,e:"Never Record prevents recording for specific queues or users — ideal for Legal, HR, or Executive teams."},
+{t:"T1",q:"Recording Policy A has priority 1 (Always Record). Policy B has priority 2 (Never Record). Which takes effect?",o:["Policy B — higher number means higher authority","Policy A — lower priority number wins when policies conflict","Both policies apply and the system records then deletes","The most recently created policy always wins"],a:1,e:"In Genesys Cloud, the lower priority NUMBER wins in a conflict. Priority 1 overrides priority 2."},
+{t:"T1",q:"What happens to recordings if the customer-managed encryption key (CMEK) used to encrypt them is permanently deleted?",o:["Recordings are automatically re-encrypted using a Genesys-managed key","Recordings are moved to cold storage and remain accessible to admins","Recordings become permanently inaccessible and unplayable","Genesys Support can decrypt them using a master key"],a:2,e:"Deleting an active encryption key makes all associated recordings permanently inaccessible — there is no recovery path."},
+{t:"T1",q:"What must be installed on an agent's workstation for screen recording to function?",o:["A Genesys Cloud browser plugin for Firefox only","The Genesys Cloud desktop application or browser extension","A VPN client configured by the IT department","No installation is needed — screen recording is browser-native"],a:1,e:"Screen recording requires the Genesys Cloud desktop app or browser extension on each agent machine."},
+{t:"T1",q:"Screen recordings in Genesys Cloud play back:",o:["As a separate downloadable video file","In a dedicated screen recording portal","Synchronized with the audio in the Recording Viewer","Only visible to Quality Administrators"],a:2,e:"Screen recordings are synchronized with audio playback in the Recording Viewer for seamless evaluation."},
+{t:"T1",q:"Which feature prevents credit card numbers from being captured on screen recordings?",o:["Always Record policy with masking enabled","PCI pause/resume during screen recording","Encryption key rotation","Never Record policy applied to the payment queue"],a:1,e:"PCI pause/resume temporarily halts screen recording when agents enter sensitive financial data, supporting PCI-DSS compliance."},
+{t:"T1",q:"Which cloud service does Genesys Cloud support for Customer-Managed Encryption Key (CMEK) integration?",o:["Google Cloud KMS only","Microsoft Azure Key Vault only","AWS Key Management Service (KMS)","HashiCorp Vault only"],a:2,e:"Genesys Cloud supports AWS Key Management Service (KMS) for CMEK integration."},
+{t:"T1",q:"A Time-based Recording Policy is best suited for which scenario?",o:["Recording 25% of all interactions randomly","Recording only interactions from the Sales queue","Recording interactions that occur during a specific shift or time window","Recording interactions longer than 5 minutes"],a:2,e:"Time-based policies capture recordings during specified time windows, such as monitoring a particular shift."},
+{t:"T1",q:"Where in Genesys Cloud do administrators configure Recording Policies?",o:["Performance > Quality > Recording","Admin > Quality > Recording Policies","Admin > Routing > Policies","Performance > Interactions > Settings"],a:1,e:"Recording Policies are configured under Admin > Quality > Recording Policies."},
+{t:"T1",q:"Which statement about recording retention periods is TRUE?",o:["Retention periods are fixed at 90 days and cannot be changed","Retention periods define how long recordings are stored before automatic deletion","Recordings are kept forever by default unless manually deleted","Retention periods only apply to screen recordings, not voice"],a:1,e:"The retention period in a Recording Policy defines how long recordings are stored before being automatically deleted."},
+{t:"T1",q:"An evaluator cannot play back a voice recording. The encryption key was rotated last week. What is the most likely cause?",o:["The recording format is incompatible with the browser","The old encryption key was deleted during rotation, making old recordings inaccessible","The evaluator does not have the correct role permissions","The recording was automatically deleted due to retention policy"],a:1,e:"If an old encryption key is deleted during rotation, recordings encrypted with that key become inaccessible."},
+{t:"T1",q:"Which media types can Recording Policies apply to in Genesys Cloud?",o:["Voice calls only","Voice calls and screen recordings only","Voice, chat, email, and screen recordings","Screen recordings and chat only"],a:2,e:"Recording Policies in Genesys Cloud can apply to voice calls, chats, emails, and screen recordings."},
+{t:"T1",q:"An organization wants to record only 30% of outbound calls from the Collections queue. Which policy type should they use?",o:["Always Record","Never Record","Time-based Record","Percentage Record"],a:3,e:"Percentage Record randomly captures a defined percentage of interactions — ideal for sample-based monitoring programs."},
+{t:"T2",q:"What is the purpose of a Quality Policy in Genesys Cloud?",o:["To define which interactions are recorded","To automatically assign recorded interactions to evaluators for review","To configure dashboard widgets for managers","To set the retention period for recordings"],a:1,e:"Quality Policies automatically assign recorded interactions to evaluators — separate from Recording Policies which capture them."},
+{t:"T2",q:"Where are Quality Policies configured in Genesys Cloud?",o:["Performance > Quality > Calibrations","Admin > Quality > Quality Policies","Admin > Recording > Assignments","Performance > Dashboards > Quality"],a:1,e:"Quality Policies are found under Admin > Quality > Quality Policies."},
+{t:"T2",q:"A Quality Policy condition is set to 'Direction: Inbound' and 'Queue: Customer Support'. What does this mean?",o:["All outbound calls from Customer Support will be evaluated","Only inbound interactions routed to the Customer Support queue will be assigned for evaluation","All interactions regardless of queue will be evaluated","Evaluations will only be assigned during inbound agent shifts"],a:1,e:"Policy conditions filter which interactions get assigned — only inbound interactions in the specified queue qualify."},
+{t:"T2",q:"Which of the following is a valid condition that can be used in a Quality Policy?",o:["Agent's performance rating from last month","Interaction duration (minimum or maximum length)","Number of previous evaluations the agent has received","Agent's current shift schedule"],a:1,e:"Quality policy conditions include media type, direction, queue, user, duration, time of day, and day of week."},
+{t:"T2",q:"An agent scores 100% on all questions but fails the one critical question. What is their total evaluation score?",o:["The average of all other question scores","50% — the critical question is weighted double","0% — failing a critical question results in an automatic zero","The score of the critical question only"],a:2,e:"Failing any critical question results in an automatic 0% for the entire evaluation, regardless of all other scores."},
+{t:"T2",q:"Which scoring type provides a graduated scale (e.g. 0, 1, 2, 3 points) for nuanced assessment?",o:["Pass/Fail scoring","Critical question scoring","Points-based scoring","Percentage scoring"],a:2,e:"Points-based scoring allows evaluators to assign graduated scores on a scale, enabling more nuanced assessment than binary pass/fail."},
+{t:"T2",q:"What does marking a question as 'Not Applicable' (N/A) during an evaluation do to the score?",o:["It scores the question as 0 points","It removes the question entirely from the score calculation","It flags the question for manager review","It automatically triggers a rescore request"],a:1,e:"Marking N/A removes the question from the score calculation — useful when the question is not relevant to the specific interaction."},
+{t:"T2",q:"Which role is required to configure Quality Policies in Genesys Cloud?",o:["Agent role","Evaluator role","Quality Admin or Admin role","Supervisor role"],a:2,e:"Configuring Quality Policies requires Quality Admin or Admin-level permissions in Genesys Cloud."},
+{t:"T2",q:"A quality policy assigns interactions to a 'queue of evaluators' rather than a specific person. What is the benefit?",o:["It ensures the same evaluator always reviews the same agent","It distributes evaluation workload across the evaluator team","It speeds up the recording process","It removes the need for calibration sessions"],a:1,e:"Assigning to an evaluator queue distributes work evenly rather than overloading one evaluator."},
+{t:"T2",q:"Which statement about scoring standards is TRUE?",o:["Scoring standards are configured separately from evaluation forms","Scoring standards are embedded in evaluation forms via question weights and critical questions","Scoring standards are set at the queue level in routing configuration","Scoring standards only apply to voice interactions"],a:1,e:"Scoring standards are built into evaluation forms through question weights, critical question flags, and scoring types."},
+{t:"T2",q:"A quality manager wants to evaluate only chat interactions longer than 3 minutes. Which conditions achieve this?",o:["Media type: Chat AND Duration: minimum 3 minutes","Direction: Inbound AND Queue: Chat Support","Media type: Voice AND Duration: maximum 3 minutes","User: All Agents AND Recording Type: Screen"],a:0,e:"Setting Media type = Chat and Duration = minimum 3 minutes will filter for the desired interaction type and length."},
+{t:"T2",q:"What is the key difference between Pass/Fail and Points-based question scoring?",o:["Pass/Fail is for voice only; Points-based is for chat","Pass/Fail gives binary outcomes; Points-based allows graduated scores","Points-based is mandatory for critical questions","They are identical — just named differently in the interface"],a:1,e:"Pass/Fail is binary (met/not met). Points-based allows scores on a scale (e.g. 0-3), enabling more granular feedback."},
+{t:"T2",q:"A quality policy specifies a particular evaluation form. What does this mean for evaluators?",o:["Evaluators can choose any form they prefer","Evaluators must use the specific form designated in the policy for those assignments","The form is only a suggestion — evaluators can deviate","The form only applies if the interaction is longer than 5 minutes"],a:1,e:"The Quality Policy specifies which evaluation form must be used for interactions assigned by that policy."},
+{t:"T2",q:"An agent handles both inbound and outbound voice calls. The manager wants to evaluate ONLY outbound calls. Which condition is required?",o:["Media type: Voice","Queue: Outbound","Direction: Outbound","User: Agent Name"],a:2,e:"The Direction condition filters inbound vs outbound, ensuring only the desired interaction direction is evaluated."},
+{t:"T2",q:"Which of the following is NOT a valid Quality Policy condition?",o:["Queue","Interaction duration","Agent's last evaluation score","Day of week"],a:2,e:"Agent's last evaluation score is not a Quality Policy condition. Valid conditions include queue, duration, direction, media type, and time-based filters."},
+{t:"T3",q:"What is an Evaluation Form in Genesys Cloud?",o:["A recording configuration template","A scorecard used to assess agent performance on recorded interactions","A dashboard widget showing agent scores","A report template for quality managers"],a:1,e:"Evaluation Forms are the scorecards evaluators complete when reviewing a recorded interaction."},
+{t:"T3",q:"What status must an evaluation form reach before it can be used in a Quality Policy?",o:["Draft","Under Review","Published","Approved"],a:2,e:"Only Published forms can be selected in a Quality Policy. Draft forms cannot be used for evaluations."},
+{t:"T3",q:"An evaluation form has groups: Group A=50%, Group B=30%, Group C=20%. What must be true?",o:["Each group must contain the same number of questions","The weights must total 100%","Group A must always have the most questions","The weights are optional and informational only"],a:1,e:"Question group weights across all groups in a form must sum to exactly 100%."},
+{t:"T3",q:"Group A has a weight of 40%. Question 2 in Group A has a weight of 25% within the group. What % does Q2 contribute to the total score?",o:["25%","40%","10%","65%"],a:2,e:"Group A (40%) x Q2 within group (25%) = 40 x 0.25 = 10% contribution to the total score."},
+{t:"T3",q:"What happens when a published evaluation form is edited?",o:["The original form is permanently overwritten","A new version of the form is created; past evaluations retain the old version","The form returns to Draft status and all evaluations are paused","A notification is sent to all agents evaluated with the old form"],a:1,e:"Editing a published form creates a new version. Historical evaluations remain linked to the form version used at the time."},
+{t:"T3",q:"A question group has a weight of 0%. What effect does this have?",o:["Questions in the group are automatically critical","The group is informational only and does not affect the score","The group is hidden from evaluators","The form cannot be published until the weight is changed"],a:1,e:"A group with 0% weight is informational — its questions appear but do not contribute to the overall evaluation score."},
+{t:"T3",q:"Which question type is most appropriate for a mandatory compliance disclosure check?",o:["Rating (1-5)","Free Text","Pass/Fail","Points-based (0-3)"],a:2,e:"Compliance disclosures are binary — either the agent said it correctly (Pass) or did not (Fail). Pass/Fail is the right type."},
+{t:"T3",q:"What is the purpose of a Free Text question in an evaluation form?",o:["It scores the agent numerically using keywords detected by AI","It allows evaluators to enter qualitative comments without affecting the score","It is used exclusively for calibration sessions","It replaces the need for critical questions"],a:1,e:"Free Text questions allow evaluators to add qualitative coaching notes. They do not contribute to the numeric score."},
+{t:"T3",q:"An evaluation form is deactivated. What is the impact?",o:["All historical evaluations using the form are deleted","The form can no longer be used for new evaluations but historical data is preserved","Evaluators are notified to complete all pending evaluations immediately","The form reverts to Draft status"],a:1,e:"Deactivating a form prevents new evaluations from using it while preserving all historical evaluation data."},
+{t:"T3",q:"What is the correct path to create a new evaluation form?",o:["Performance > Quality > Evaluation Forms > Add Form","Admin > Quality > Evaluation Forms > Add","Admin > Recording > Forms > Create","Performance > Interactions > Evaluate > New Form"],a:1,e:"Evaluation forms are created at Admin > Quality > Evaluation Forms > Add."},
+{t:"T3",q:"Under what circumstance does a Critical question cause a 0% total score?",o:["When the evaluator marks the question as N/A","When the agent scores below 50% on the critical question","When the agent receives a failing answer on the critical question","Only if more than one critical question is failed"],a:2,e:"A failing answer on ANY single critical question results in an automatic 0% for the entire evaluation."},
+{t:"T3",q:"How many question groups can an evaluation form have?",o:["Exactly 4 groups","Exactly 2 groups","One group only","Multiple groups based on what the form needs"],a:3,e:"Evaluation forms can have multiple question groups — there is no fixed limit. Groups logically categorize questions."},
+{t:"T3",q:"What is the benefit of organizing questions into groups on an evaluation form?",o:["It increases the total number of critical questions allowed","It allows logical categorization and weighted scoring by category","It automatically sends results to the agent by category","Groups are required for the form to be published"],a:1,e:"Question groups structure the form logically and allow different weights to be applied to different competency areas."},
+{t:"T3",q:"A newly created evaluation form is in Draft status. Which action is needed before it can be used in a Quality Policy?",o:["Submit it for manager approval","Add at least one critical question","Publish the form","Assign it to a specific queue"],a:2,e:"A form must be Published before it can be selected in a Quality Policy and used for evaluations."},
+{t:"T3",q:"Which statement about question weights within a group is TRUE?",o:["Weights within a group must also sum to 100%","Each question in a group must have equal weight","Question weights within a group are optional","Weights within a group are set automatically based on question type"],a:0,e:"Question weights within each group must sum to 100%, similar to how group weights across the form must sum to 100%."},
+{t:"T4",q:"What is the first step in the evaluation workflow after a Quality Policy assigns an interaction?",o:["The agent is immediately notified of the evaluation","The evaluator receives the task in their My Evaluations queue","The calibration team reviews the interaction","The quality admin approves the assignment"],a:1,e:"After a Quality Policy assigns an evaluation, it appears in the evaluator's My Evaluations queue for them to action."},
+{t:"T4",q:"An evaluator completes and submits an evaluation. Who is notified next?",o:["The Quality Administrator","The calibration team","The agent who was evaluated","The workforce management team"],a:2,e:"After an evaluation is submitted, the agent is notified and can view their evaluation results and score."},
+{t:"T4",q:"What action can an agent take if they believe their evaluation score is incorrect?",o:["Request a new recording be made","Submit a dispute","Ask their supervisor to delete the evaluation","Request a calibration session"],a:1,e:"Agents can submit a formal Dispute if they disagree with their evaluation score."},
+{t:"T4",q:"After an agent submits a dispute, who reviews it?",o:["Another agent peer reviewer","A manager or authorized evaluator","The Genesys Cloud system automatically","A dedicated dispute resolution team outside Genesys Cloud"],a:1,e:"A manager or authorized evaluator reviews the disputed evaluation and decides to uphold or rescore it."},
+{t:"T4",q:"What does 'Rescore' mean in Genesys Cloud QM?",o:["Deleting the evaluation and starting fresh","Changing answers on a completed evaluation to generate an updated score","Moving the evaluation to a different evaluator","Re-recording the interaction for a new evaluation"],a:1,e:"Rescore allows an authorized user to change answers on a submitted evaluation, generating a new score alongside the original."},
+{t:"T4",q:"When an evaluation is rescored, what happens to the original score?",o:["The original score is permanently deleted","The original score is preserved in history alongside the new rescored value","The original score becomes the agent's official result","The original score is averaged with the new score"],a:1,e:"Both the original score and the rescored value are preserved and visible in reports, maintaining a full audit trail."},
+{t:"T4",q:"Which role has permission to rescore a completed evaluation?",o:["Agent role","Evaluator or Quality Admin role","Any logged-in user","Workforce Management Supervisor only"],a:1,e:"Rescoring requires Evaluator or Quality Admin role permissions."},
+{t:"T4",q:"An agent disputes an evaluation. The manager agrees the score was correct. What action does the manager take?",o:["The manager must rescore with a higher score","The manager upholds the original score and closes the dispute","The manager deletes the evaluation","The manager sends the evaluation to calibration"],a:1,e:"If the manager agrees the original score is correct, they uphold it and the dispute is closed without a rescore."},
+{t:"T4",q:"Does rescoring an evaluation automatically notify the agent?",o:["Yes — the agent receives an automatic notification immediately","No — rescoring does not automatically notify the agent","Yes — but only if the new score is lower than the original","Yes — notification is sent after a 24-hour delay"],a:1,e:"Rescoring does NOT automatically notify the agent — notification must be done manually if needed."},
+{t:"T4",q:"A compliance question does not apply to a specific interaction. What should the evaluator do?",o:["Fail the agent on the question","Score the question as 0","Mark the question as Not Applicable (N/A)","Add a free text note and leave the question blank"],a:2,e:"Marking N/A removes the question from the score calculation — appropriate when the question does not apply to the specific interaction."},
+{t:"T4",q:"What view does an agent use to see their completed evaluations and scores?",o:["Admin > Quality > Evaluation Forms","Their Performance dashboard / My Evaluations","Admin > Recording > Interactions","Performance > Quality > Calibrations"],a:1,e:"Agents view their evaluation results in their Performance dashboard under My Evaluations."},
+{t:"T4",q:"Which scenario would most likely result in a rescore being needed?",o:["An agent completed a call in under 2 minutes","A calibration session reveals the original evaluator scored inconsistently with the team","A recording failed to save due to a system error","An agent requests to listen to their own recording"],a:1,e:"If a calibration session reveals inconsistent scoring, the original evaluation may be rescored to align with the calibrator's benchmark."},
+{t:"T4",q:"An agent fails question 3 (not critical, worth 20%) and passes all other 4 questions (each 20%). What is the score?",o:["0%","60%","80%","100%"],a:2,e:"The agent passes 4 out of 5 questions, each worth 20%. 4 x 20% = 80%. Since Q3 is not critical, score is 80%."},
+{t:"T5",q:"What is the main purpose of calibration in Genesys Cloud QM?",o:["To record more interactions for evaluation","To ensure multiple evaluators score the same interaction consistently","To train new agents on quality standards","To generate monthly quality reports automatically"],a:1,e:"Calibration aligns evaluators so they score the same interaction the same way — eliminating individual bias and subjectivity."},
+{t:"T5",q:"Who is the 'calibrator' in a calibration session?",o:["The agent whose interaction is being reviewed","The IT administrator managing the session","The lead evaluator whose score serves as the official benchmark","The newest member of the quality team"],a:2,e:"The calibrator leads the session and their score is the official benchmark for calibration reporting purposes."},
+{t:"T5",q:"What is 'blind scoring' in the context of calibration?",o:["Evaluating recordings without listening to audio","Evaluators submitting scores independently without seeing each other's responses","Scoring with eyes closed to avoid bias from the agent's name","An automatic AI-based scoring method"],a:1,e:"Blind scoring means each evaluator completes the form independently — scores are only revealed after all evaluators have submitted."},
+{t:"T5",q:"Does the calibration score replace the agent's original evaluation score?",o:["Yes — the calibration score becomes the agent's performance record","No — calibration is separate and does not change the agent's evaluation record","Yes — but only if the calibration score is higher","Yes — the agent is notified of the change automatically"],a:1,e:"Calibration is for evaluator alignment only. It does NOT replace or affect the agent's actual evaluation score."},
+{t:"T5",q:"What is the correct navigation path to create a calibration in Genesys Cloud?",o:["Admin > Quality > Calibrations > Add Calibration","Performance > Quality > Calibrations > Add Calibration","Admin > Recording > Calibrate > New","Performance > Interactions > Calibrate"],a:1,e:"Calibrations are created under Performance > Quality > Calibrations > Add Calibration."},
+{t:"T5",q:"How often should calibration sessions be conducted according to QM best practices?",o:["Once per year during annual reviews","Only when evaluators disagree on a score","Regularly — weekly or monthly — to maintain consistent standards","Only during the onboarding period for new evaluators"],a:2,e:"Best practice recommends regular (weekly or monthly) calibration sessions to continuously maintain evaluator alignment."},
+{t:"T5",q:"Which best describes the outcome of a calibration session?",o:["Agents are ranked from highest to lowest performing","The variance between evaluator scores is revealed and discussed to improve consistency","The interaction is automatically re-evaluated for the agent's record","New recording policies are generated based on calibration results"],a:1,e:"Calibration reveals how much evaluators' scores vary and drives discussion to align on the correct interpretation of scoring standards."},
+{t:"T5",q:"4 evaluators score: 72%, 68%, 90%, 75%. Calibrator scores: 74%. What is the official calibration score?",o:["The average of all 5 scores (75.8%)","The highest score (90%)","The calibrator's score (74%)","The median of all scores"],a:2,e:"The calibrator's score is always the official calibration score — not an average or median."},
+{t:"T5",q:"What can managers report on from calibration sessions?",o:["Agent productivity metrics","Evaluator score variance and improvement in consistency over time","Queue volume and handle time","Recording storage usage"],a:1,e:"Calibration reporting tracks evaluator score variance and how consistency improves across sessions over time."},
+{t:"T5",q:"Before a calibration session begins, what does each evaluator need to do?",o:["Discuss the interaction with the calibrator to align first","Complete the evaluation form independently without seeing others' scores","Watch a training video on scoring standards","Review the agent's historical scores"],a:1,e:"Each evaluator must independently complete the evaluation form before scores are revealed — this ensures blind, unbiased scoring."},
+{t:"T5",q:"Calibration sessions in Genesys Cloud use which of the following as their basis?",o:["Randomly selected agent interactions from the last 24 hours","A specific recorded interaction selected by the calibration organiser","An AI-generated synthetic interaction","The lowest-scoring evaluation from the previous week"],a:1,e:"The calibrator selects a specific recorded interaction for the session — participants all score the same recording."},
+{t:"T5",q:"After calibration scores are submitted, what typically happens next?",o:["Results are hidden until the end of the quarter","All scores are revealed and the team discusses differences to align on scoring standards","The agent is called to explain their performance","The calibration is automatically published to the agent's performance record"],a:1,e:"After all scores are submitted, results are revealed and the team discusses variances — the core learning value of calibration."},
+{t:"T6",q:"Which dashboard provides quality metrics including average evaluation scores across teams?",o:["Performance > Queues dashboard","Quality Summary dashboard","Admin > Recording > Overview","Workforce Management > Adherence"],a:1,e:"The Quality Summary dashboard aggregates evaluation scores and quality metrics across agents and teams."},
+{t:"T6",q:"What does the 'Critical Failure' card on the Quality dashboard display?",o:["Agents who missed their scheduled shift","Number of evaluations that scored 0% due to a critical question failure","Recordings that failed to save correctly","Evaluators who did not complete their assigned evaluations"],a:1,e:"The Critical Failure card shows how many evaluations scored 0% because an agent failed a critical question."},
+{t:"T6",q:"A manager wants to see evaluation scores filtered by a specific evaluator. Which filter should they use?",o:["Queue filter","Evaluator filter","Media type filter","Date filter"],a:1,e:"The Evaluator filter on Quality dashboards and reports lets managers see evaluations completed by a specific person."},
+{t:"T6",q:"Which dashboard widget shows how an agent's average evaluation score has changed over time?",o:["Evaluation Score card","Critical Failure card","Evaluation Score Trend (line chart)","Evaluations Completed card"],a:2,e:"The Evaluation Score Trend line chart shows how a score changes over a period, revealing improvement or decline."},
+{t:"T6",q:"What is the key difference between a Dashboard and a Report in Genesys Cloud QM?",o:["Dashboards show historical exports; Reports show live data","Dashboards display live/near-real-time metrics; Reports export detailed data snapshots","They serve identical purposes — the names are interchangeable","Reports are only available to Administrators"],a:1,e:"Dashboards = live metrics. Reports = static data snapshots for a defined period, typically exportable."},
+{t:"T6",q:"Which of the following is NOT a standard filter available on the Quality dashboard?",o:["Date range","Evaluation form","Agent's hire date","Queue"],a:2,e:"Agent hire date is not a Quality dashboard filter. Standard filters include date range, queue, evaluator, form, agent, and media type."},
+{t:"T6",q:"Which metric card shows how many evaluations have been completed this month?",o:["Evaluation Score card","Evaluations Completed card","Recording Volume card","Calibration Results card"],a:1,e:"The Evaluations Completed card shows the count of finished evaluations for the selected period and filter."},
+{t:"T6",q:"What does the 'Evaluation Score by Agent' bar chart on the Quality dashboard show?",o:["A timeline of each agent's scores over the past year","Agents ranked by their average evaluation score for the selected period","A comparison of evaluation vs calibration scores","The number of disputes submitted by each agent"],a:1,e:"The Evaluation Score by Agent bar chart ranks agents by their average quality score, helping managers identify top and bottom performers."},
+{t:"T6",q:"A manager filters the Quality dashboard by 'Media type: Chat'. What data will they see?",o:["All interactions regardless of media type","Only quality metrics related to chat interactions","Voice and chat metrics combined","Only screen recordings associated with chats"],a:1,e:"Filtering by media type restricts the dashboard to metrics for that specific channel only."},
+{t:"T6",q:"Which view would an agent use to see their own evaluation scores and feedback?",o:["Admin > Quality > My Team","Performance dashboard > My Evaluations","Admin > Reporting > Agent Quality","Performance > Queues > My Activity"],a:1,e:"Agents access their own evaluation scores and evaluator feedback through the Performance dashboard under My Evaluations."},
+{t:"T6",q:"A quality manager needs live metrics right now. Should they use a Dashboard or run a Report?",o:["Report — reports always show the most current data","Dashboard — dashboards display live/near-real-time quality metrics","Either — they are equivalent for live data","Neither — live data requires a separate analytics tool"],a:1,e:"Dashboards are the right tool for live/near-real-time metrics. Reports export static snapshots of a specific time period."},
+{t:"T6",q:"The Calibration Results dashboard displays which information?",o:["Agent performance rankings from evaluation forms","Evaluator score variance and calibrator scores from calibration sessions","Recording volumes and storage usage","Quality policy assignment counts"],a:1,e:"The Calibration Results dashboard shows how evaluator scores compare to each other and to the calibrator's benchmark in each session."},
+{t:"T7",q:"Which report shows the full detail of each evaluation including individual question scores?",o:["Calibration Report","Evaluator Activity Report","Evaluation Detail Report","Recording Report"],a:2,e:"The Evaluation Detail Report provides full question-by-question scoring for every evaluation in the selected period."},
+{t:"T7",q:"Which report shows how many evaluations each quality evaluator has completed this month?",o:["Evaluation Summary Report","Evaluator Activity Report","Agent Quality Report","Calibration Report"],a:1,e:"The Evaluator Activity Report shows the count of evaluations completed by each evaluator for a given period."},
+{t:"T7",q:"Which report shows aggregated average scores by agent, queue, or evaluator?",o:["Evaluation Detail Report","Calibration Report","Recording Report","Evaluation Summary Report"],a:3,e:"The Evaluation Summary Report aggregates scores across agents, queues, or evaluators — ideal for high-level performance views."},
+{t:"T7",q:"A quality manager wants to receive a weekly quality summary by email automatically every Monday. Which feature enables this?",o:["Quality Policy with email condition","Scheduled Reports","Dashboard export button","Recording Policy with email notification"],a:1,e:"Scheduled Reports allow reports to run automatically on a defined frequency and be delivered by email."},
+{t:"T7",q:"What output formats can Genesys Cloud scheduled reports be exported in?",o:["XLSX and DOCX only","PDF only","CSV or PDF","HTML and JSON only"],a:2,e:"Genesys Cloud scheduled reports support CSV (for data analysis) and PDF (for formatted distribution)."},
+{t:"T7",q:"Which report provides data about recording metadata such as duration and retention policy applied?",o:["Evaluation Detail Report","Agent Quality Report","Calibration Report","Recording Report"],a:3,e:"The Recording Report shows metadata about recordings themselves — duration, status, retention, policy applied."},
+{t:"T7",q:"An agent wants to understand why their monthly quality score decreased. Which report gives the most granular insight?",o:["Evaluator Activity Report","Evaluation Detail Report (filtered by agent)","Calibration Report","Recording Report"],a:1,e:"The Evaluation Detail Report (filtered by agent) shows every question score on every evaluation — the most granular view."},
+{t:"T7",q:"What is the difference between a scheduled report and an on-demand report?",o:["Scheduled reports only show data from the past 7 days","Scheduled reports run automatically at set intervals; on-demand reports are triggered manually","On-demand reports are only available to Admins","They are identical — the terms are used interchangeably"],a:1,e:"Scheduled reports run automatically on a defined schedule. On-demand reports are manually triggered whenever needed."},
+{t:"T7",q:"A manager wants to compare evaluator scoring consistency month over month. Which report is most useful?",o:["Recording Report","Agent Quality Report","Calibration Report","Evaluation Summary Report"],a:2,e:"The Calibration Report tracks evaluator score variance across calibration sessions, showing how consistency improves over time."},
+{t:"T7",q:"Which report would help a manager identify which agents have received the fewest evaluations?",o:["Calibration Report","Agent Quality Report or Evaluation Summary Report filtered by agent","Evaluator Activity Report","Recording Report"],a:1,e:"The Agent Quality Report or Evaluation Summary Report filtered by agent shows evaluation counts per agent."},
+{t:"T7",q:"Reports in Genesys Cloud QM differ from dashboards because reports:",o:["Update in real time as interactions complete","Are only accessible from the Admin menu","Export static data snapshots for a defined period","Cannot be filtered by date or queue"],a:2,e:"Reports export static snapshots of data for a chosen period — unlike dashboards which reflect live/near-real-time data."},
+{t:"T7",q:"Which of the following BEST describes the Agent Quality Report?",o:["A real-time view of agents currently on calls","A scheduled calibration assignment list","A report showing quality evaluation metrics per agent for a selected period","A recording inventory report showing storage usage per agent"],a:2,e:"The Agent Quality Report provides quality evaluation metrics — scores, evaluation counts, and trends — for individual agents over a period."},
+{t:"T7",q:"A quality admin wants to share evaluation data with an external analytics tool. Which export format is most suitable?",o:["PDF — for formatted sharing","CSV — for raw data import into analytics tools","DOCX — for editing in Word","XLSX only — CSV is not supported"],a:1,e:"CSV is the best format for importing raw data into external analytics tools like Excel, Power BI, or Tableau."},
+{t:"T7",q:"Which report helps a quality manager verify that recording policies are working correctly?",o:["Evaluation Detail Report","Evaluator Activity Report","Recording Report","Calibration Report"],a:2,e:"The Recording Report shows metadata including which recording policy was applied to each interaction."},
+{t:"T7",q:"To run an Evaluation Summary Report filtered by a specific queue for the past 30 days, which two parameters must be set?",o:["Evaluator name and date range","Queue name and date range","Agent name and evaluation form","Media type and evaluator"],a:1,e:"To filter the Evaluation Summary Report by queue for a specific period, the Queue and Date Range parameters are required."},
+];
+
+const TOPIC_META={
+  T1:{label:"Recording Policies & Encryption",color:"#0B3D91"},
+  T2:{label:"Quality Policies & Scoring",color:"#1B5E20"},
+  T3:{label:"Creating Evaluation Forms",color:"#4A148C"},
+  T4:{label:"Evaluating & Rescoring",color:"#BF360C"},
+  T5:{label:"Calibrations",color:"#006064"},
+  T6:{label:"Performance & Quality Dashboards",color:"#E65100"},
+  T7:{label:"Quality Reports",color:"#880E4F"},
+};
+
+const LABELS=["A","B","C","D"];
+let pool=[],idx=0,correct=0,wrong=0,answered=false,activeTopic="ALL";
+let wrongLog=[]; // stores {qIdx, chosenIdx, q} for review
+const topicStats={};
+Object.keys(TOPIC_META).forEach(k=>topicStats[k]={c:0,t:0});
+
+function shuffle(arr){return arr.map(v=>({v,r:Math.random()})).sort((a,b)=>a.r-b.r).map(x=>x.v);}
+
+function buildPool(){
+  pool=shuffle(activeTopic==="ALL"?[...QUESTIONS]:QUESTIONS.filter(q=>q.t===activeTopic));
+  idx=0;correct=0;wrong=0;answered=false;wrongLog=[];
+  Object.keys(topicStats).forEach(k=>{topicStats[k].c=0;topicStats[k].t=0;});
+  render();
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTopic=btn.dataset.topic;
+    buildPool();
+  });
+});
+
+function updateProgress(){
+  const total=pool.length,done=idx;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('prog-text').textContent=`Question ${Math.min(idx+1,total)} of ${total}`;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('stat-correct').textContent=correct+' Correct';
+  document.getElementById('stat-wrong').textContent=wrong+' Wrong';
+  document.getElementById('stat-remain').textContent=(total-done)+' Remaining';
+}
+
+function render(){
+  updateProgress();
+  if(idx>=pool.length){showResults();return;}
+  const q=pool[idx];
+  const meta=TOPIC_META[q.t];
+  answered=false;
+  document.getElementById('card-wrap').innerHTML=`
+    <div class="quiz-card">
+      <div class="card-top">
+        <span class="topic-tag" style="background:${meta.color}">${meta.label}</span>
+        <div class="q-number">Question ${idx+1} of ${pool.length}</div>
+        <div class="q-text">${q.q}</div>
+      </div>
+      <div class="options" id="options">
+        ${q.o.map((opt,i)=>`
+          <div class="option" data-idx="${i}" onclick="choose(${i})">
+            <span class="option-label">${LABELS[i]}</span>
+            <span class="option-text">${opt}</span>
+          </div>`).join('')}
+      </div>
+      <div id="feedback-area"></div>
+      <div class="card-footer">
+        <button class="btn btn-primary" id="next-btn" onclick="nextQ()" disabled>Next Question →</button>
+        <button class="btn btn-skip" onclick="skipQ()">Skip</button>
+      </div>
+    </div>`;
+}
+
+function choose(chosen){
+  if(answered)return;
+  answered=true;
+  const q=pool[idx];
+  const isCorrect=chosen===q.a;
+  const opts=document.querySelectorAll('.option');
+
+  opts.forEach(el=>el.classList.add('disabled'));
+
+  if(isCorrect){
+    // Just highlight chosen green
+    opts[chosen].classList.add('correct');
+    correct++;
+    topicStats[q.t].c++;
+    document.getElementById('feedback-area').innerHTML=`
+      <div class="feedback-box correct-fb">
+        <strong>✓ Correct!</strong> ${q.e}
+      </div>`;
+  } else {
+    // Mark chosen red, show correct answer in green with highlight
+    opts[chosen].classList.add('wrong');
+    opts[q.a].classList.add('show-correct');
+    // dim the others
+    opts.forEach((el,i)=>{ if(i!==chosen && i!==q.a) el.classList.add('dimmed'); });
+    wrong++;
+    wrongLog.push({num:idx+1,chosen,q});
+    document.getElementById('feedback-area').innerHTML=`
+      <div class="feedback-box wrong-fb">
+        <strong>✗ Incorrect.</strong> You selected <strong>${LABELS[chosen]}. ${q.o[chosen]}</strong>
+        <div class="correct-answer-highlight">✓ Correct Answer: ${LABELS[q.a]}. ${q.o[q.a]}</div>
+        <div style="margin-top:8px;font-size:12px;">${q.e}</div>
+      </div>`;
+  }
+  topicStats[q.t].t++;
+  document.getElementById('next-btn').disabled=false;
+  updateProgress();
+}
+
+function nextQ(){idx++;render();}
+
+function skipQ(){
+  pool.push(pool.splice(idx,1)[0]);
+  render();
+}
+
+function showResults(){
+  const total=pool.length;
+  const pct=total?Math.round(correct/total*100):0;
+  let verdict,vClass;
+  if(pct>=90){verdict="🎉 Exam Ready! Outstanding — you're well prepared for the GCX-QM.";vClass="great";}
+  else if(pct>=75){verdict="👍 Good Progress! Review your weaker topics and you'll be exam-ready soon.";vClass="good";}
+  else{verdict="📚 Keep Studying! Re-read the study guide on weaker areas and try again.";vClass="retry";}
+
+  const topicRows=Object.entries(topicStats).filter(([,v])=>v.t>0).map(([k,v])=>{
+    const tpct=Math.round(v.c/v.t*100);
+    const barColor=tpct>=80?"#27AE60":tpct>=60?"#F5A623":"#E74C3C";
+    return `<div class="topic-row">
+      <span class="tname">${TOPIC_META[k].label}</span>
+      <div class="topic-bar-bg"><div class="topic-bar-fill" style="width:${tpct}%;background:${barColor}"></div></div>
+      <span class="tscore">${tpct}%</span>
+    </div>`;
+  }).join('');
+
+  // Wrong answers review list
+  let wrongReview='';
+  if(wrongLog.length===0){
+    wrongReview=`<div class="no-wrong">🏆 Perfect score — no wrong answers to review!</div>`;
+  } else {
+    wrongReview=wrongLog.map((item,i)=>`
+      <div class="review-item">
+        <div class="rq-num">Question ${item.num} — ${TOPIC_META[item.q.t].label}</div>
+        <div class="rq-text">${item.q.q}</div>
+        <div class="rq-your">✗ Your answer: ${LABELS[item.chosen]}. ${item.q.o[item.chosen]}</div>
+        <div class="rq-correct">✓ Correct answer: ${LABELS[item.q.a]}. ${item.q.o[item.q.a]}</div>
+        <div class="rq-explain">${item.q.e}</div>
+      </div>`).join('');
+  }
+
+  document.getElementById('card-wrap').innerHTML=`
+    <div class="results-screen">
+      <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:2px">Your Final Score</div>
+      <div class="results-score">${pct}%</div>
+      <div class="results-label">${correct} correct out of ${total} questions</div>
+      <div class="results-grid">
+        <div class="result-box green"><div class="val">${correct}</div><div class="lbl">Correct</div></div>
+        <div class="result-box red"><div class="val">${wrong}</div><div class="lbl">Wrong</div></div>
+        <div class="result-box"><div class="val">${total}</div><div class="lbl">Total</div></div>
+      </div>
+      <div class="verdict ${vClass}">${verdict}</div>
+      ${topicRows?`<div class="topic-breakdown"><h3>Score by Topic</h3>${topicRows}</div>`:''}
+      <div class="action-btns">
+        <button class="btn-restart" onclick="buildPool()">🔄 Restart Quiz</button>
+        ${wrongLog.length>0?`<button class="btn-retake" onclick="retakeWrong()">↺ Retry Wrong (${wrongLog.length})</button>`:''}
+        ${wrongLog.length>0?`<button class="btn-review-toggle" onclick="toggleReview()">📋 Review Wrong Answers</button>`:''}
+      </div>
+      <div class="review-section" id="review-section" style="display:none">
+        <h3>📋 Wrong Answers Review (${wrongLog.length} question${wrongLog.length!==1?'s':''})</h3>
+        ${wrongReview}
+      </div>
+    </div>`;
+
+  document.getElementById('prog-text').textContent='Quiz Complete!';
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+}
+
+function toggleReview(){
+  const sec=document.getElementById('review-section');
+  const btn=document.querySelector('.btn-review-toggle');
+  if(sec.style.display==='none'){
+    sec.style.display='block';
+    btn.textContent='▲ Hide Review';
+    sec.scrollIntoView({behavior:'smooth',block:'start'});
+  } else {
+    sec.style.display='none';
+    btn.textContent='📋 Review Wrong Answers';
+  }
+}
+
+function retakeWrong(){
+  if(wrongLog.length===0)return;
+  pool=shuffle(wrongLog.map(item=>item.q));
+  idx=0;correct=0;wrong=0;answered=false;wrongLog=[];
+  Object.keys(topicStats).forEach(k=>{topicStats[k].c=0;topicStats[k].t=0;});
+  render();
+}
+
+buildPool();
+</script>
+</body>
+</html>
